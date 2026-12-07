@@ -2,7 +2,7 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Screener FCF por acción · SoyRGB</title>
+<title>Scanner Avanzado de FCF · SoyRGB</title>
 <meta name="description" content="Screener de flujo de caja libre por acción: filtros ajustados al momento macro y semáforo de cinco trampas contables medidas con los 10-K.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ header{padding:38px 0 22px;border-bottom:1px solid var(--line);margin-bottom:26p
 .brand{display:flex;align-items:center;gap:13px}
 .mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--org),var(--red));font-family:var(--disp);font-weight:700;color:#0a0a0c;font-size:18px;letter-spacing:-.5px}
 .brand b{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.2px}
-.brand span{display:block;font-size:11px;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
+.brand>div>span{display:block;font-size:11px;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
 .right{display:flex;align-items:center;gap:14px}
 .updated{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right}
 .updated b{color:var(--org);font-weight:500}
@@ -54,6 +54,8 @@ header{padding:38px 0 22px;border-bottom:1px solid var(--line);margin-bottom:26p
 .themebtn svg{width:18px;height:18px}
 .themebtn .sun{display:none}:root[data-theme=light] .themebtn .sun{display:block}:root[data-theme=light] .themebtn .moon{display:none}
 h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.6vw,44px);letter-spacing:-1.2px;line-height:1.04;margin:24px 0 10px;text-wrap:balance}
+.headline{font-family:var(--disp);font-weight:500;font-size:clamp(17px,2vw,21px);letter-spacing:-.3px;margin:0 0 10px}
+.headline b{font-family:var(--mono);font-weight:700;color:var(--org)}
 h1 em{font-style:normal;background:linear-gradient(100deg,var(--org),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--muted);font-size:15px;max-width:700px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 4px}
@@ -92,11 +94,11 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--org),var(--red))
 
 /* filtros */
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.f{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:54px;transition:opacity .15s}
+.f{display:grid;grid-template-columns:auto minmax(0,1fr);cursor:pointer;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:54px;transition:opacity .15s}
 .f.off{opacity:.5}
 .f input[type=checkbox],.chk input{width:18px;height:18px;accent-color:var(--org)}
-.f label{font-size:13px;line-height:1.25}
-.f label small{display:block;color:var(--faint);font-size:11px}
+.f span{font-size:13px;line-height:1.25}
+.f span small{display:block;color:var(--faint);font-size:11px}
 .f input[type=number]{width:100%;min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:15px var(--mono);text-align:right;color:var(--ink)}
 .f input[type=number]:focus{border-color:var(--org);outline:none}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
@@ -170,7 +172,7 @@ footer{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display
 <div class="wrap">
 <header>
   <div class="brandrow">
-    <div class="brand"><div class="mark">R</div><div><b>SoyRGB</b><span>Screener · Renta variable · <span style="color:var(--org);font-weight:600" id="ver">v1.0</span></span></div></div>
+    <div class="brand"><div class="mark">R</div><div><b>SoyRGB</b><span>Scanner · Renta variable · <span style="color:var(--org);font-weight:600" id="ver">v1.0</span></span></div></div>
     <div class="right">
       <div class="updated" id="stamp">Cargando datos…</div>
       <button class="themebtn" id="theme" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">
@@ -179,7 +181,8 @@ footer{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display
       </button>
     </div>
   </div>
-  <h1 id="title">Screener de flujo de caja libre por acción</h1>
+  <h1 id="title">Scanner Avanzado de <em>FCF</em></h1>
+  <p class="headline" id="headline">&nbsp;</p>
   <p class="sub">FCF por acción alto y creciente, filtrado según el momento macro y pasado por las cinco trampas que lo inflan. Lo que queda no es una lista de compra: es por dónde empezar a analizar.</p>
   <div class="stats" id="stats"></div>
 </header>
@@ -192,14 +195,14 @@ footer{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display
 <section class="card" aria-label="Embudo"><div id="funnel"></div></section>
 
 <section class="card" aria-labelledby="fh">
-  <div class="card-h"><div><h2 id="fh">Filtros</h2><p>Empieza con 4–5 filtros y ajusta: con todos los estrictos a la vez es fácil no encontrar nada.</p></div></div>
+  <div class="card-h"><div><h2 id="fh">Filtros</h2><p>Activa o desactiva cada filtro. Los criterios se ajustan solos a la fase macro. Con 4–5 activos suele bastar: con todos a la vez es fácil no encontrar nada.</p></div></div>
   <div class="fgrid" id="fgrid"></div>
   <div class="controls">
     <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar ticker o empresa" aria-label="Buscar ticker o empresa"></div>
     <select class="sel" id="sec" aria-label="Sector"><option value="">Todos los sectores</option></select>
     <label class="chk"><input type="checkbox" id="sp"> Solo S&amp;P 500</label>
     <label class="chk"><input type="checkbox" id="showAll"> Ver también las que no pasan</label>
-    <button class="btn" id="reset" type="button">Umbrales del régimen</button>
+    <button class="btn" id="reset" type="button">Restablecer filtros</button>
   </div>
 </section>
 
@@ -219,19 +222,18 @@ footer{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display
   <div class="foot">
     <h4>Las cinco trampas</h4>
     <ol>
-      <li><b>Recorte de capex.</b> Rojo si el capex/ventas cae ≥25% frente a su media de 3 años y queda por debajo de la amortización. Ámbar si pasa solo una cosa o capex/amortización &lt; 0,6.</li>
-      <li><b>FCF no recurrente.</b> Último FCF frente a la mediana de 3 años, descontando el crecimiento de ventas. Rojo ≥1,6× o FCF negativo; ámbar ≥1,35× o años negativos.</li>
-      <li><b>Capital de trabajo.</b> Parte del FCF que viene de cobrar antes, pagar después o bajar inventario. Rojo ≥25%, ámbar ≥12%.</li>
-      <li><b>Recompras sin crecimiento.</b> Rojo si el FCF total crece ≤2% anual y el FCF/acción crece ≥2 puntos más por recompras. Ámbar si las recompras explican ≥40% del crecimiento por acción.</li>
-      <li><b>Ciclo.</b> Energía y materiales, cíclicas; consumo cíclico, industria, inmobiliario, financieras y semis, semicíclicas. Sube un escalón si el FCF cayó &gt;30% en 2009 o 2020, o fue negativo en 8 años.</li>
+      <li><b>Recorte de capex.</b> La inversión cae con fuerza frente a sus años anteriores y queda por debajo de la amortización: el FCF sube hoy a costa de mañana.</li>
+      <li><b>FCF no recurrente.</b> El último FCF da un salto que las ventas no explican, o hubo años con FCF negativo.</li>
+      <li><b>Capital de trabajo.</b> Una parte relevante del FCF viene de cobrar antes, pagar después o bajar inventario.</li>
+      <li><b>Recompras sin crecimiento.</b> El FCF por acción sube porque hay menos acciones, no porque crezca el negocio.</li>
+      <li><b>Ciclo.</b> Sectores cíclicos, o empresas cuyo FCF se hundió en las recesiones de 2009 o 2020.</li>
     </ol>
   </div>
   <div class="foot">
     <h4>Checklist y veredicto</h4>
-    <p>FCF/acción creciente (3 de 4 años al alza) · margen de FCF estable · capex razonable · deuda neta/FCF bajo el tope del régimen · sin trampas 2-4 en rojo.</p>
-    <p>Falla uno: <span class="v c">Con cuidado</span>. Fallan dos o más: <span class="v s">Siguiente candidata</span>. Un dato que no se puede comprobar cuenta como fallo.</p>
-    <div class="scroll"><table class="pt" id="ptab"></table></div>
-    <p style="margin-top:8px">Los umbrales por régimen son un punto de partida, no una regla. Ajústalos.</p>
+    <p>FCF/acción creciente · margen de FCF estable · capex razonable · deuda controlada · sin trampas 2-4 en rojo.</p>
+    <p>Falla uno: <span class="v c">Con cuidado</span>. Fallan dos o más: <span class="v s">Descartada</span>. Un dato que no se puede comprobar cuenta como fallo.</p>
+    <p>Los criterios de los filtros y el tope de deuda se ajustan a la fase macro: más exigentes al final del ciclo y en recesión.</p>
   </div>
   <div class="foot">
     <h4>Datos</h4>
@@ -249,20 +251,20 @@ footer{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display
 
 <script>
 {
-const VERSION = "v1.0";
+const VERSION = "v1.1";
 /* Los datos los genera y publica GitHub (Actions + Pages) cada día hábil. Esta página puede vivir en cualquier dominio. */
 const DATA_URL = /github\.io$|^localhost$|^127\./.test(location.hostname) ? "data.json" : "https://rafargb-tech.github.io/fcf-screener/data.json";
 const EMBED = window.self !== window.top || new URLSearchParams(location.search).has("embed");
 const PH = ["Expansión Temprana","Expansión Tardía","Recesión Temprana","Recesión Tardía"];
 const FILTERS = [
-  {k:"pfcf",lab:"P/FCF máximo",sm:"precio / flujo libre, 12 meses",op:"le",u:"×",on:1},
-  {k:"rev_cagr3",lab:"Ventas 3 años",sm:"crecimiento anual mínimo, %",op:"ge",pct:1,on:1},
-  {k:"eps_cagr3",lab:"BPA 3 años",sm:"crecimiento anual mínimo, %",op:"ge",pct:1,on:0},
-  {k:"net_margin",lab:"Margen neto",sm:"mínimo, %",op:"ge",pct:1,on:1},
-  {k:"roic",lab:"ROIC",sm:"mínimo, %",op:"ge",pct:1,on:1},
-  {k:"mcap",lab:"Capitalización",sm:"mínima, miles de millones $",op:"ge",scale:1e9,on:1},
-  {k:"fcf_cagr3",lab:"FCF total 3 años",sm:"avanzado · crecimiento mínimo, %",op:"ge",pct:1,on:0},
-  {k:"fcf_margin",lab:"Margen de FCF",sm:"avanzado · mínimo, %",op:"ge",pct:1,on:0}
+  {k:"pfcf",lab:"Precio / FCF",sm:"valoración frente al flujo libre",op:"le",u:"×",on:1},
+  {k:"rev_cagr3",lab:"Crecimiento de ventas",sm:"últimos 3 años",op:"ge",pct:1,on:1},
+  {k:"eps_cagr3",lab:"Crecimiento del BPA",sm:"últimos 3 años",op:"ge",pct:1,on:0},
+  {k:"net_margin",lab:"Margen neto",sm:"rentabilidad sobre ventas",op:"ge",pct:1,on:1},
+  {k:"roic",lab:"ROIC",sm:"retorno sobre el capital invertido",op:"ge",pct:1,on:1},
+  {k:"mcap",lab:"Tamaño",sm:"capitalización bursátil",op:"ge",scale:1e9,on:1},
+  {k:"fcf_cagr3",lab:"Crecimiento del FCF",sm:"avanzado · FCF total",op:"ge",pct:1,on:0},
+  {k:"fcf_margin",lab:"Margen de FCF",sm:"avanzado · FCF sobre ventas",op:"ge",pct:1,on:0}
 ];
 const PRESET = {
   "Expansión Temprana":{pfcf:25,rev_cagr3:8,eps_cagr3:10,net_margin:12,roic:12,mcap:10,fcf_cagr3:10,fcf_margin:15,nd:3,cyc:"permitir"},
@@ -278,8 +280,8 @@ const pc = (v,d=1) => { if (v==null||!isFinite(v)) return "—"; const t = nf(v*
 const mm = v => v==null ? "—" : Math.abs(v)>=1000 ? nf(v/1000,1)+" B$" : nf(v,0)+" M$";
 const LV = {0:"verde",1:"ambar",2:"rojo"};
 let D, rows=[], regime, vals={}, on={}, sortK="score", sortDir=1, shown=60, openT=null;
-try { const s = JSON.parse(localStorage.getItem("fcf-scr")||"null"); if (s) { vals=s.vals||{}; on=s.on||{}; regime=s.regime; } } catch(e) {}
-const save = () => { try { localStorage.setItem("fcf-scr", JSON.stringify({vals,on,regime})); } catch(e) {} };
+try { const s = JSON.parse(localStorage.getItem("fcf-scr-v11")||"null"); if (s) { on=s.on||{}; regime=s.regime; } } catch(e) {}
+const save = () => { try { localStorage.setItem("fcf-scr-v11", JSON.stringify({on,regime})); } catch(e) {} };
 $("#ver").textContent = VERSION;
 if (EMBED) document.body.classList.add("embed");
 
@@ -310,7 +312,7 @@ function evalRow(r) {
     ["FCF/acción alto y creciendo", c1, r.fcfps_cagr3==null?"sin dato suficiente":`${pc(r.fcfps_cagr3)} anual a 3 años; al alza ${r.fcfps_up_years} de ${r.fcfps_up_n} años`],
     ["Margen de FCF estable o al alza", c2, r.fcf_margin==null?"sin dato":`${pc(r.fcf_margin)} frente a ${pc(r.fcf_margin_prev3)} de media previa`],
     ["Capex razonable", c3, r.t1==="na"?"sin dato de capex":r.t1==="rojo"?"capex recortado (trampa 1)":"sin recorte llamativo"],
-    ["Deuda controlada", c4, r.net_debt!=null&&r.net_debt<=0?"caja neta":r.nd_fcf==null?"sin dato":`deuda neta = ${nf(r.nd_fcf)}× FCF (tope ${nf(P.nd)}×)`],
+    ["Deuda controlada", c4, r.net_debt!=null&&r.net_debt<=0?"caja neta":r.nd_fcf==null?"sin dato":`deuda neta = ${nf(r.nd_fcf)}× su FCF anual`],
     ["No depende de trucos", c5, c5?"trampas 2, 3 y 4 sin rojo":"alguna de las trampas 2-4 en rojo o sin dato"]
   ];
   cl.forEach(c => { if (!c[1]) fails.push(c[0]); });
@@ -320,7 +322,7 @@ function evalRow(r) {
   const n = fails.length;
   return n===0 ? {score:0,v:"p",label:"Pasa a análisis",fails,cl,tr,pass:true,cycNote}
        : n===1 ? {score:1,v:"c",label:"Con cuidado",fails,cl,tr,pass:false,cycNote}
-       : {score:2+n/10,v:"s",label:"Siguiente candidata",fails,cl,tr,pass:false,cycNote};
+       : {score:2+n/10,v:"s",label:"Descartada",fails,cl,tr,pass:false,cycNote};
 }
 function passFilters(r) {
   if (r.err || r.excl) return false;
@@ -350,16 +352,16 @@ function renderMacro() {
   $("#ind").innerHTML = it.map(x=>`<div>${esc(x[0])}<b>${esc(x[1])}</b>${esc(x[2])}</div>`).join("");
 }
 function renderFilters() {
-  $("#fgrid").innerHTML = FILTERS.map(f => `<div class="f ${on[f.k]?"":"off"}" data-k="${f.k}">
-    <input type="checkbox" id="on-${f.k}" ${on[f.k]?"checked":""} aria-label="Activar ${esc(f.lab)}">
-    <label for="v-${f.k}">${esc(f.lab)} ${f.op==="le"?"≤":"≥"}<small>${esc(f.sm)}</small></label>
-    <input type="number" id="v-${f.k}" step="${f.k==="pfcf"?1:0.5}" value="${vals[f.k]}" aria-label="${esc(f.lab)}"></div>`).join("");
+  $("#fgrid").innerHTML = FILTERS.map(f => `<label class="f ${on[f.k]?"":"off"}" data-k="${f.k}">
+    <input type="checkbox" id="on-${f.k}" ${on[f.k]?"checked":""}>
+    <span>${esc(f.lab)}<small>${esc(f.sm)}</small></span></label>`).join("");
 }
 function detailHTML(r) {
   const ev = r.ev, h = r.hist||[], close = `<button class="x" type="button" data-close aria-label="Cerrar">×</button>`;
   if (r.err || r.excl) return `<header><div><h3 id="dn">${esc(r.t)}</h3><p class="meta">${esc(r.n)}</p></div>${close}</header><p style="margin-top:14px;color:var(--muted)">${esc(r.excl||r.err)}</p>`;
   const edgar = r.cik ? `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(r.cik)}&type=10-K` : "";
   return `<header><div><h3 id="dn">${esc(r.t)} <span class="v ${ev.v}">${esc(ev.label)}</span></h3><p class="meta">${esc(r.n)} · ${esc(r.sub||r.sec)} · ejercicio ${esc(r.fy)} (cierre ${esc(r.fy_end)})</p></div>${close}</header>
+  ${ev.fails&&ev.fails.length?`<p class="meta" style="margin-top:10px">${ev.v==="s"?(ev.score===8?"Fuera":"Descartada"):"Con cuidado"}: falla ${ev.fails.length===1?"1 punto":ev.fails.length+" puntos"} de la checklist (${esc(ev.fails.join(", "))}).${ev.v==="s"&&ev.score!==8?" Si falla más de uno, mejor pasar a la siguiente candidata.":""}</p>`:""}
   <div class="kp"><div>FCF último 10-K<b>${mm(r.fcf/1e6)}</b></div><div>FCF por acción<b>${r.fcfps!=null?"$"+nf(r.fcfps,2):"—"}</b></div><div>FCF yield 12 m<b>${pc(r.yld)}</b></div>
   <div>FCF yield 10-K<b>${pc(r.fcf_yield_fy)}</b></div><div>ROIC<b>${pc(r.roic,0)}</b></div><div>SBC / FCF<b>${pc(r.sbc_fcf,0)}</b></div></div>
   <h4>FCF total y FCF por acción</h4><div class="fig"><svg id="ch" role="img" aria-label="FCF anual en barras y FCF por acción en línea"></svg></div>
@@ -404,7 +406,7 @@ function mountChart(r) {
 function renderAll() {
   rows.forEach(r => { r.ev = evalRow(r); r.score = r.ev.score; r.yld = r.pfcf ? 1/r.pfcf : null; r.traps = r.ev.tr ? r.ev.tr.filter(x=>x==="rojo").length*2 + r.ev.tr.filter(x=>x==="ambar").length : 99; });
   const S = stats(), sp = $("#sp").checked;
-  $("#title").innerHTML = `<em>${S.ok}</em> de ${S.all} empresas${sp?" del S&amp;P 500":" de más de $10B"} pasan filtros y trampas`;
+  $("#headline").innerHTML = `<b>${S.ok}</b> de ${S.all} empresas${sp?" del S&amp;P 500":" de más de $10B"} pasan hoy filtros y trampas`;
   $("#stats").innerHTML = [
     ["Régimen", `<div class="sv small">${esc(regime)}</div>`, regime===D.macro.regime?"propuesto por los datos":"elegido a mano"],
     ["Universo", `<div class="sv">${S.all}</div>`, `${S.valid} con FCF medible`],
@@ -424,7 +426,7 @@ function renderAll() {
     <td class="r num hide-xs ${r.fcfps_cagr3<0?"neg":""}">${pc(r.fcfps_cagr3)}</td><td class="r num hide-s">${pc(r.fcf_margin)}</td>
     <td class="r num hide-s">${pc(r.roic,0)}</td><td class="r num hide-s">${r.net_debt!=null&&r.net_debt<=0?"caja":nf(r.nd_fcf)}</td>
     <td>${r.ev.tr?`<span class="dots" aria-label="Trampas: ${esc(r.ev.tr.join(", "))}">${r.ev.tr.map(x=>`<span class="dot ${esc(x)}"></span>`).join("")}</span>`:"—"}</td>
-    <td><span class="v ${r.ev.v}"><span class="lf">${esc(r.ev.label)}</span><span class="ls">${{p:"Pasa",c:"Cuidado",s:r.ev.score===8?"Fuera":"Siguiente",n:"N/A"}[r.ev.v]}</span></span></td></tr>${EMBED&&openT===r.t?`<tr class="det"><td colspan="10"><div class="dl">${detailHTML(r)}</div></td></tr>`:""}`).join("");
+    <td><span class="v ${r.ev.v}"><span class="lf">${esc(r.ev.label)}</span><span class="ls">${{p:"Pasa",c:"Cuidado",s:r.ev.score===8?"Fuera":"Descartada",n:"N/A"}[r.ev.v]}</span></span></td></tr>${EMBED&&openT===r.t?`<tr class="det"><td colspan="10"><div class="dl">${detailHTML(r)}</div></td></tr>`:""}`).join("");
   if (EMBED && openT) { const r = rows.find(x=>x.t===openT); if (r) mountChart(r); }
   $("#emp").innerHTML = list.length ? "" : `<p class="empty">Ninguna empresa cumple todo. Desactiva un filtro o relaja un umbral.</p>`;
   $("#more").hidden = list.length <= shown;
@@ -441,19 +443,16 @@ function openDetail(t) {
 function init(data) {
   D = data; rows = D.rows;
   if (!PH.includes(regime)) regime = D.macro.regime;
-  applyRegime(true);
+  applyRegime(false);
   const gen = new Date(D.generated);
   $("#stamp").innerHTML = `Actualizado <b>${esc(gen.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}))}</b><br>Finviz · SEC 10-K · FRED`;
   $("#srcs").innerHTML = Object.entries(D.sources).map(([k,v])=>`<li><b>${esc(k[0].toUpperCase()+k.slice(1))}:</b> ${esc(v)}</li>`).join("");
-  $("#ptab").innerHTML = `<thead><tr><th></th>${PH.map(p=>`<th>${esc(p.replace("Expansión","Exp.").replace("Recesión","Rec."))}</th>`).join("")}</tr></thead><tbody>` +
-    FILTERS.map(f=>`<tr><td>${esc(f.lab)}</td>${PH.map(p=>`<td class="num">${f.op==="le"?"≤":"≥"}${PRESET[p][f.k]}${f.u==="×"?"":f.scale?"B":"%"}</td>`).join("")}</tr>`).join("") +
-    `<tr><td>Deuda neta/FCF</td>${PH.map(p=>`<td class="num">≤${PRESET[p].nd}×</td>`).join("")}</tr><tr><td>Cíclicas</td>${PH.map(p=>`<td>${CYCTXT[PRESET[p].cyc]}</td>`).join("")}</tr></tbody>`;
   const secs = [...new Set(rows.map(r=>r.sec).filter(Boolean))].sort();
   $("#sec").insertAdjacentHTML("beforeend", secs.map(s=>`<option>${esc(s)}</option>`).join(""));
   renderMacro(); renderFilters(); renderAll();
   $("#phases").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; regime = b.dataset.p; applyRegime(false); renderMacro(); renderFilters(); renderAll(); });
   $("#fgrid").addEventListener("input", e => { const box = e.target.closest(".f"); if (!box) return; const k = box.dataset.k;
-    if (e.target.type==="checkbox") { on[k] = e.target.checked; box.classList.toggle("off", !on[k]); } else { const v = parseFloat(e.target.value); if (!isNaN(v)) vals[k] = v; }
+    if (e.target.type==="checkbox") { on[k] = e.target.checked; box.classList.toggle("off", !on[k]); }
     shown = 60; renderAll(); });
   ["#q","#sec","#showAll","#sp"].forEach(s => $(s).addEventListener("input", () => { shown = 60; renderAll(); }));
   $("#reset").addEventListener("click", () => { applyRegime(false); FILTERS.forEach(f=>on[f.k]=!!f.on); renderFilters(); renderAll(); });
