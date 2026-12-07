@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # solo para el latido anti-inactividad (ver paso "Latido")
   pages: write
   id-token: write
 
@@ -45,6 +45,22 @@ jobs:
           FINVIZ_AUTH: ${{ secrets.FINVIZ_AUTH }}
           SEC_USER_AGENT: "Cazadores del Profit research rafa@soyrgb.com"
         run: bash pipeline/run.sh
+
+      # GitHub desactiva los cron de repos públicos tras 60 días sin actividad (commits).
+      # Como este workflow publica en Pages sin commitear, cada ~45 días deja un commit mínimo.
+      - name: Latido anti-inactividad
+        run: |
+          last=$(git log -1 --format=%ct)
+          age=$(( ( $(date +%s) - last ) / 86400 ))
+          echo "Último commit hace $age días"
+          if [ "$age" -ge 45 ]; then
+            date -u +%Y-%m-%dT%H:%MZ > .github/latido.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/latido.txt
+            git commit -m "Latido: mantener activo el cron diario [skip ci]"
+            git push
+          fi
 
       - uses: actions/configure-pages@v5
 
