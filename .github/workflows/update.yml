@@ -1,0 +1,63 @@
+name: Actualizar datos del screener FCF
+
+# GitHub calcula los datos (aquí vive el token de Finviz, como secreto) y los publica en GitHub Pages.
+# La web que ven los lectores está en soyrgb.com y lee https://rafargb-tech.github.io/fcf-screener/data.json
+
+on:
+  schedule:
+    # Lunes a viernes, 22:40 UTC (17:40 en Cancún), tras el cierre de Wall Street
+    - cron: "40 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias
+        run: pip install requests pandas
+
+      # Los 10-K se guardan en caché y solo se vuelven a bajar cada 7 días
+      - name: Caché de la SEC
+        uses: actions/cache@v4
+        with:
+          path: data/sec
+          key: sec-${{ github.run_id }}
+          restore-keys: sec-
+
+      - name: Generar datos
+        env:
+          FINVIZ_AUTH: ${{ secrets.FINVIZ_AUTH }}
+          SEC_USER_AGENT: "Cazadores del Profit research rafa@soyrgb.com"
+        run: bash pipeline/run.sh
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screener FCF por acción · SoyRGB</title>
+<meta name="description" content="Screener de flujo de caja libre por acción: filtros ajustados al momento macro y semáforo de cinco trampas contables medidas con los 10-K.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* tema antes de pintar: ?theme=light|dark > preferencia guardada > oscuro (como el panel de CDS) */
+(function(){var q=new URLSearchParams(location.search).get("theme"),t=null;try{t=localStorage.getItem("soyrgb-theme")}catch(e){}
+document.documentElement.dataset.theme=(q==="light"||q==="dark")?q:(t||"dark");})();
+</script>
+<style>
+:root{
+  --bg:#0a0a0c; --panel:#131317; --panel2:#1a1a20; --line:#26262e;
+  --ink:#f4f2ef; --muted:#8b8b97; --faint:#5c5c67;
+  --org:#EF7E49; --red:#D31E21; --green:#35C08E; --amber:#f0b04a; --bad:#ff5a4f;
+  --glow:rgba(239,126,73,.06); --shadow:rgba(0,0,0,.55);
+  --disp:'Space Grotesk',sans-serif; --mono:'JetBrains Mono',monospace; --body:'Inter',sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#f6f4f1; --panel:#ffffff; --panel2:#efebe6; --line:#e2dcd5;
+  --ink:#141416; --muted:#625d58; --faint:#8f8983;
+  --green:#14855b; --amber:#a76200; --bad:#c0181b; --glow:rgba(239,126,73,.10); --shadow:rgba(20,20,22,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5;
+  background-image:radial-gradient(1200px 600px at 85% -10%, var(--glow), transparent 60%);min-height:100vh;padding:0 0 64px;overflow-x:clip}
+body.embed{min-height:0;padding-bottom:24px;background-image:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cabecera (mismo patrón que el panel de CDS) */
+header{padding:38px 0 22px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.embed header{padding-top:18px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--org),var(--red));font-family:var(--disp);font-weight:700;color:#0a0a0c;font-size:18px;letter-spacing:-.5px}
+.brand b{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.2px}
+.brand span{display:block;font-size:11px;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
+.right{display:flex;align-items:center;gap:14px}
+.updated{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right}
+.updated b{color:var(--org);font-weight:500}
+.themebtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.themebtn:hover{color:var(--ink);border-color:var(--org)}
+.themebtn svg{width:18px;height:18px}
+.themebtn .sun{display:none}:root[data-theme=light] .themebtn .sun{display:block}:root[data-theme=light] .themebtn .moon{display:none}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.6vw,44px);letter-spacing:-1.2px;line-height:1.04;margin:24px 0 10px;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--org),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px;max-width:700px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 4px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint);margin-bottom:7px}
+.stat .sv{font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:-.5px}
+.stat .sv.small{font-size:16px;font-family:var(--disp);font-weight:600}
+.stat .sv.ok{color:var(--green)}
+.stat .n{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* bloques */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 22px;margin-bottom:18px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.card-h h2,.card-h h3{font-family:var(--disp);font-weight:600;font-size:16px;letter-spacing:-.3px}
+.card-h p{font-size:12px;color:var(--muted);margin-top:3px;max-width:560px}
+.segs{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:4px;flex-wrap:wrap}
+.seg{background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:500;padding:8px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;min-height:36px}
+.seg:hover{color:var(--ink)}
+.seg.on{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.seg.on::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,var(--org),var(--red));margin-right:6px;vertical-align:middle}
+.seg .tag{font-family:var(--mono);font-size:9.5px;color:var(--org);margin-left:6px}
+.macro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px}
+.why{list-style:none;font-size:13px;color:var(--muted)}
+.why li{padding:5px 0 5px 16px;position:relative}
+.why li::before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--org)}
+.ind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ind div{border-top:1px solid var(--line);padding-top:7px;font-size:11px;color:var(--faint)}
+.ind b{display:block;font:500 16px var(--mono);color:var(--ink);margin:2px 0}
+
+/* embudo */
+.fr{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 60px;gap:12px;align-items:center;font-size:13px;color:var(--muted);height:30px}
+.bartrack{height:9px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.barfill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--org),var(--red));transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.fr:last-child .barfill{background:var(--green)}
+.fr .num{text-align:right;font-size:14px;color:var(--ink)}
+
+/* filtros */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.f{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:54px;transition:opacity .15s}
+.f.off{opacity:.5}
+.f input[type=checkbox],.chk input{width:18px;height:18px;accent-color:var(--org)}
+.f label{font-size:13px;line-height:1.25}
+.f label small{display:block;color:var(--faint);font-size:11px}
+.f input[type=number]{width:100%;min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:15px var(--mono);text-align:right;color:var(--ink)}
+.f input[type=number]:focus{border-color:var(--org);outline:none}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:15px;padding:10px 12px 10px 34px;outline:none;min-height:42px}
+.search input:focus{border-color:var(--org)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+.sel{background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:14px;padding:9px 11px;border-radius:9px;min-height:42px;cursor:pointer}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);min-height:42px;cursor:pointer}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 14px;min-height:42px;font-size:13px;cursor:pointer;color:var(--muted)}
+.btn:hover{color:var(--ink);border-color:var(--org)}
+
+/* tabla */
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);font-weight:500;text-align:left;padding:0 8px 9px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+th[aria-sort]{color:var(--org)}th[aria-sort=descending]::after{content:" ↓"}th[aria-sort=ascending]::after{content:" ↑"}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right}
+tbody tr.row{cursor:pointer}tbody tr.row:hover,tbody tr.row.open{background:var(--panel2)}
+.tk{font:500 14px var(--mono)}.nm{display:block;font-size:11.5px;color:var(--muted);max-width:26ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.secc{font-size:12px;color:var(--muted)}
+.neg{color:var(--bad)}
+.dots{display:inline-flex;gap:4px}.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.verde{background:var(--green)}.dot.ambar{background:var(--amber)}.dot.rojo{background:var(--bad)}
+.v{font-family:var(--mono);font-size:10.5px;font-weight:500;padding:3px 8px;border-radius:5px;border:1px solid transparent;white-space:nowrap}
+.v.p{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.v.c{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
+.v.s{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.v.n{color:var(--faint);border-color:var(--line)}
+.empty{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+.more{margin-top:14px}
+@media(max-width:760px){.hide-s{display:none}}
+.ls{display:none}
+@media(max-width:560px){.lf{display:none}.ls{display:inline}.hide-xs{display:none}.nm{max-width:16ch}td,th{padding-left:6px;padding-right:6px}}
+
+/* ficha */
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:100%;width:min(660px,100%);background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dl{padding:24px clamp(16px,3vw,28px) 40px}
+tr.det>td{padding:0;background:var(--panel2)}
+tr.det .dl{padding:18px 16px 24px}
+.dl header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:0;border:0;margin:0}
+.dl h3{font-family:var(--disp);font-size:26px;letter-spacing:-.6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dl h4{font-family:var(--disp);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--org);margin:22px 0 10px}
+.dl .meta{font-size:12.5px;color:var(--muted);margin-top:4px}
+.x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:18px;color:var(--muted);flex:none}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kp div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--faint)}
+.kp b{display:block;font:500 17px var(--mono);color:var(--ink);letter-spacing:-.3px;text-transform:none;margin-top:3px}
+.fig{position:relative;height:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.lg{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:7px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.trap{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.trap .dot{margin-top:5px}.trap b{display:block;font-weight:600}.trap span.mute{color:var(--muted)}
+.cl{list-style:none;font-size:13px}.cl li{padding:6px 0;display:flex;gap:9px}.cl .dot{margin-top:5px}.cl .mute{color:var(--muted)}
+.ht th{cursor:default;padding:0 6px 7px}.ht td{padding:6px;font-size:12px}
+.dl a{color:var(--org)}
+
+/* pie */
+footer{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.foot h4{font-family:var(--disp);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--org);margin-bottom:9px}
+.foot p,.foot li{font-size:12.5px;color:var(--muted);margin-bottom:7px}
+.foot ol,.foot ul{padding-left:18px}.foot b{color:var(--ink);font-weight:500}
+.pt{font-size:11.5px}.pt th{font-size:9.5px;cursor:default;padding:0 5px 6px}.pt td{padding:5px;font-size:11.5px;color:var(--muted)}
+.disc{font-size:11.5px;color:var(--faint);margin-top:18px}
+@media(max-width:860px){.macro-grid{grid-template-columns:1fr}footer{grid-template-columns:1fr}}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.fr{grid-template-columns:minmax(0,1fr) 50px;height:auto;padding:4px 0}.fr .bartrack{grid-column:1/-1;grid-row:2}.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brandrow">
+    <div class="brand"><div class="mark">R</div><div><b>SoyRGB</b><span>Screener · Renta variable · <span style="color:var(--org);font-weight:600" id="ver">v1.0</span></span></div></div>
+    <div class="right">
+      <div class="updated" id="stamp">Cargando datos…</div>
+      <button class="themebtn" id="theme" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+  <h1 id="title">Screener de flujo de caja libre por acción</h1>
+  <p class="sub">FCF por acción alto y creciente, filtrado según el momento macro y pasado por las cinco trampas que lo inflan. Lo que queda no es una lista de compra: es por dónde empezar a analizar.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section class="card" aria-labelledby="mh">
+  <div class="card-h"><div><h2 id="mh">Momento macro</h2><p>Régimen propuesto con datos de FRED. Cámbialo y los umbrales se ajustan.</p></div><div class="segs" id="phases" role="group" aria-label="Régimen macro"></div></div>
+  <div class="macro-grid"><ul class="why" id="why"></ul><div class="ind" id="ind"></div></div>
+</section>
+
+<section class="card" aria-label="Embudo"><div id="funnel"></div></section>
+
+<section class="card" aria-labelledby="fh">
+  <div class="card-h"><div><h2 id="fh">Filtros</h2><p>Empieza con 4–5 filtros y ajusta: con todos los estrictos a la vez es fácil no encontrar nada.</p></div></div>
+  <div class="fgrid" id="fgrid"></div>
+  <div class="controls">
+    <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar ticker o empresa" aria-label="Buscar ticker o empresa"></div>
+    <select class="sel" id="sec" aria-label="Sector"><option value="">Todos los sectores</option></select>
+    <label class="chk"><input type="checkbox" id="sp"> Solo S&amp;P 500</label>
+    <label class="chk"><input type="checkbox" id="showAll"> Ver también las que no pasan</label>
+    <button class="btn" id="reset" type="button">Umbrales del régimen</button>
+  </div>
+</section>
+
+<section aria-labelledby="th">
+  <div class="card-h" style="margin-top:8px"><div><h2 id="th" style="font-family:var(--disp);font-size:20px;font-weight:600">Candidatas</h2><p id="count"></p></div></div>
+  <div class="scroll"><table id="tbl">
+    <thead><tr>
+      <th data-k="t">Empresa</th><th data-k="sec" class="hide-s">Sector</th><th data-k="pfcf" class="r">P/FCF</th>
+      <th data-k="yld" class="r hide-xs">FCF yield</th><th data-k="fcfps_cagr3" class="r hide-xs">FCF/acc. 3A</th><th data-k="fcf_margin" class="r hide-s">Margen FCF</th>
+      <th data-k="roic" class="r hide-s">ROIC</th><th data-k="nd_fcf" class="r hide-s">DN/FCF</th><th data-k="traps">Trampas 1-5</th><th data-k="score">Veredicto</th>
+    </tr></thead><tbody id="tb"></tbody></table></div>
+  <div id="emp"></div>
+  <button class="btn more" id="more" type="button" hidden>Ver más</button>
+</section>
+
+<footer>
+  <div class="foot">
+    <h4>Las cinco trampas</h4>
+    <ol>
+      <li><b>Recorte de capex.</b> Rojo si el capex/ventas cae ≥25% frente a su media de 3 años y queda por debajo de la amortización. Ámbar si pasa solo una cosa o capex/amortización &lt; 0,6.</li>
+      <li><b>FCF no recurrente.</b> Último FCF frente a la mediana de 3 años, descontando el crecimiento de ventas. Rojo ≥1,6× o FCF negativo; ámbar ≥1,35× o años negativos.</li>
+      <li><b>Capital de trabajo.</b> Parte del FCF que viene de cobrar antes, pagar después o bajar inventario. Rojo ≥25%, ámbar ≥12%.</li>
+      <li><b>Recompras sin crecimiento.</b> Rojo si el FCF total crece ≤2% anual y el FCF/acción crece ≥2 puntos más por recompras. Ámbar si las recompras explican ≥40% del crecimiento por acción.</li>
+      <li><b>Ciclo.</b> Energía y materiales, cíclicas; consumo cíclico, industria, inmobiliario, financieras y semis, semicíclicas. Sube un escalón si el FCF cayó &gt;30% en 2009 o 2020, o fue negativo en 8 años.</li>
+    </ol>
+  </div>
+  <div class="foot">
+    <h4>Checklist y veredicto</h4>
+    <p>FCF/acción creciente (3 de 4 años al alza) · margen de FCF estable · capex razonable · deuda neta/FCF bajo el tope del régimen · sin trampas 2-4 en rojo.</p>
+    <p>Falla uno: <span class="v c">Con cuidado</span>. Fallan dos o más: <span class="v s">Siguiente candidata</span>. Un dato que no se puede comprobar cuenta como fallo.</p>
+    <div class="scroll"><table class="pt" id="ptab"></table></div>
+    <p style="margin-top:8px">Los umbrales por régimen son un punto de partida, no una regla. Ajústalos.</p>
+  </div>
+  <div class="foot">
+    <h4>Datos</h4>
+    <ul id="srcs"></ul>
+    <ul>
+      <li>Los filtros usan los datos de Finviz (P/FCF de 12 meses). Las trampas y la checklist usan el FCF de los 10-K: <b>flujo operativo − capex</b> por ejercicio fiscal cerrado.</li>
+      <li>Bancos, aseguradoras y brókers quedan fuera: su flujo operativo no mide el negocio. Los emisores extranjeros con 20-F o 40-F quedan sin análisis de trampas.</li>
+    </ul>
+  </div>
+</footer>
+<p class="disc">Herramienta educativa de SoyRGB · Cazadores del Profit. No es una recomendación de inversión.</p>
+</div>
+
+<dialog id="dlg" aria-labelledby="dn"><div class="dl" id="dbody"></div></dialog>
+
+<script>
+{
+const VERSION = "v1.0";
+/* Los datos los genera y publica GitHub (Actions + Pages) cada día hábil. Esta página puede vivir en cualquier dominio. */
+const DATA_URL = /github\.io$|^localhost$|^127\./.test(location.hostname) ? "data.json" : "https://rafargb-tech.github.io/fcf-screener/data.json";
+const EMBED = window.self !== window.top || new URLSearchParams(location.search).has("embed");
+const PH = ["Expansión Temprana","Expansión Tardía","Recesión Temprana","Recesión Tardía"];
+const FILTERS = [
+  {k:"pfcf",lab:"P/FCF máximo",sm:"precio / flujo libre, 12 meses",op:"le",u:"×",on:1},
+  {k:"rev_cagr3",lab:"Ventas 3 años",sm:"crecimiento anual mínimo, %",op:"ge",pct:1,on:1},
+  {k:"eps_cagr3",lab:"BPA 3 años",sm:"crecimiento anual mínimo, %",op:"ge",pct:1,on:0},
+  {k:"net_margin",lab:"Margen neto",sm:"mínimo, %",op:"ge",pct:1,on:1},
+  {k:"roic",lab:"ROIC",sm:"mínimo, %",op:"ge",pct:1,on:1},
+  {k:"mcap",lab:"Capitalización",sm:"mínima, miles de millones $",op:"ge",scale:1e9,on:1},
+  {k:"fcf_cagr3",lab:"FCF total 3 años",sm:"avanzado · crecimiento mínimo, %",op:"ge",pct:1,on:0},
+  {k:"fcf_margin",lab:"Margen de FCF",sm:"avanzado · mínimo, %",op:"ge",pct:1,on:0}
+];
+const PRESET = {
+  "Expansión Temprana":{pfcf:25,rev_cagr3:8,eps_cagr3:10,net_margin:12,roic:12,mcap:10,fcf_cagr3:10,fcf_margin:15,nd:3,cyc:"permitir"},
+  "Expansión Tardía":{pfcf:20,rev_cagr3:8,eps_cagr3:10,net_margin:15,roic:15,mcap:10,fcf_cagr3:10,fcf_margin:15,nd:2,cyc:"avisar"},
+  "Recesión Temprana":{pfcf:20,rev_cagr3:5,eps_cagr3:5,net_margin:15,roic:15,mcap:50,fcf_cagr3:5,fcf_margin:15,nd:1.5,cyc:"excluir"},
+  "Recesión Tardía":{pfcf:25,rev_cagr3:5,eps_cagr3:5,net_margin:12,roic:12,mcap:10,fcf_cagr3:5,fcf_margin:12,nd:2.5,cyc:"permitir"}
+};
+const CYCTXT = {permitir:"permitidas",avisar:"= 1 fallo",excluir:"fuera"};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = (v,d=1) => v==null||!isFinite(v) ? "—" : v.toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc = (v,d=1) => { if (v==null||!isFinite(v)) return "—"; const t = nf(v*100,d); return (/^-0([.,]0+)?$/.test(t) ? t.slice(1) : t)+"%"; };
+const mm = v => v==null ? "—" : Math.abs(v)>=1000 ? nf(v/1000,1)+" B$" : nf(v,0)+" M$";
+const LV = {0:"verde",1:"ambar",2:"rojo"};
+let D, rows=[], regime, vals={}, on={}, sortK="score", sortDir=1, shown=60, openT=null;
+try { const s = JSON.parse(localStorage.getItem("fcf-scr")||"null"); if (s) { vals=s.vals||{}; on=s.on||{}; regime=s.regime; } } catch(e) {}
+const save = () => { try { localStorage.setItem("fcf-scr", JSON.stringify({vals,on,regime})); } catch(e) {} };
+$("#ver").textContent = VERSION;
+if (EMBED) document.body.classList.add("embed");
+
+/* tema */
+$("#theme").addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("soyrgb-theme", t); } catch(e) {}
+  const sv = document.querySelector("#ch"); if (sv && sv._draw) sv._draw();
+});
+
+/* altura para el iframe de la web */
+let lastH = 0;
+const postH = () => { if (!EMBED) return; const h = document.documentElement.scrollHeight; if (Math.abs(h-lastH) > 2) { lastH = h; parent.postMessage({type:"soyrgb-fcf-height", height:h}, "*"); } };
+new ResizeObserver(postH).observe(document.body);
+
+function evalRow(r) {
+  const P = PRESET[regime];
+  if (r.err || r.excl) return {score:9, v:"n", label:"No aplica", fails:[], pass:false};
+  const tr = [r.t1,r.t2,r.t3,r.t4,LV[r.cyc]];
+  const fails = [];
+  const c1 = r.fcfps_cagr3!=null && r.fcfps_cagr3>0 && r.fcfps_up_n>=3 && r.fcfps_up_years>=3;
+  const c2 = r.fcf_margin!=null && r.fcf_margin_prev3!=null && r.fcf_margin >= r.fcf_margin_prev3-0.02;
+  const c3 = r.t1!=="rojo" && r.t1!=="na";
+  const c4 = (r.net_debt!=null && r.net_debt<=0) || (r.nd_fcf!=null && r.nd_fcf<=P.nd);
+  const c5 = ![r.t2,r.t3,r.t4].includes("rojo") && r.t2!=="na";
+  const cl = [
+    ["FCF/acción alto y creciendo", c1, r.fcfps_cagr3==null?"sin dato suficiente":`${pc(r.fcfps_cagr3)} anual a 3 años; al alza ${r.fcfps_up_years} de ${r.fcfps_up_n} años`],
+    ["Margen de FCF estable o al alza", c2, r.fcf_margin==null?"sin dato":`${pc(r.fcf_margin)} frente a ${pc(r.fcf_margin_prev3)} de media previa`],
+    ["Capex razonable", c3, r.t1==="na"?"sin dato de capex":r.t1==="rojo"?"capex recortado (trampa 1)":"sin recorte llamativo"],
+    ["Deuda controlada", c4, r.net_debt!=null&&r.net_debt<=0?"caja neta":r.nd_fcf==null?"sin dato":`deuda neta = ${nf(r.nd_fcf)}× FCF (tope ${nf(P.nd)}×)`],
+    ["No depende de trucos", c5, c5?"trampas 2, 3 y 4 sin rojo":"alguna de las trampas 2-4 en rojo o sin dato"]
+  ];
+  cl.forEach(c => { if (!c[1]) fails.push(c[0]); });
+  let cycNote = "";
+  if (r.cyc===2 && P.cyc==="avisar") { fails.push("Cíclica en fin de ciclo"); cycNote="suma un fallo"; }
+  if (r.cyc===2 && P.cyc==="excluir") return {score:8,v:"s",label:"Cíclica: fuera",fails:["Cíclica en recesión"],cl,tr,pass:false,cycNote:"queda descartada"};
+  const n = fails.length;
+  return n===0 ? {score:0,v:"p",label:"Pasa a análisis",fails,cl,tr,pass:true,cycNote}
+       : n===1 ? {score:1,v:"c",label:"Con cuidado",fails,cl,tr,pass:false,cycNote}
+       : {score:2+n/10,v:"s",label:"Siguiente candidata",fails,cl,tr,pass:false,cycNote};
+}
+function passFilters(r) {
+  if (r.err || r.excl) return false;
+  for (const f of FILTERS) {
+    if (!on[f.k]) continue;
+    const x = r[f.k], th = vals[f.k] * (f.pct ? 0.01 : 1) * (f.scale || 1);
+    if (x==null || !isFinite(x)) return false;
+    if (f.op==="le" ? !(x<=th && x>0) : !(x>=th)) return false;
+  }
+  return true;
+}
+function applyRegime(keep) {
+  const P = PRESET[regime];
+  FILTERS.forEach(f => { if (!keep || vals[f.k]==null) vals[f.k] = P[f.k]; if (on[f.k]==null) on[f.k] = !!f.on; });
+}
+const base = () => $("#sp").checked ? rows.filter(r=>String(r.idx||"").includes("S&P 500")) : rows;
+function stats() {
+  const U = base(), valid = U.filter(r=>!r.err&&!r.excl), pf = valid.filter(passFilters);
+  return {all:U.length, valid:valid.length, pf, nored:pf.filter(r=>![r.t1,r.t2,r.t3,r.t4].includes("rojo")).length, ok:pf.filter(r=>r.ev.pass).length, care:pf.filter(r=>r.ev.v==="c").length};
+}
+function renderMacro() {
+  const M = D.macro, I = M.ind;
+  $("#phases").innerHTML = PH.map(p => `<button type="button" class="seg ${p===regime?"on":""}" data-p="${esc(p)}" aria-pressed="${p===regime}">${esc(p)}${p===M.regime?'<span class="tag">datos</span>':""}</button>`).join("");
+  $("#why").innerHTML = (regime===M.regime ? M.why : ["Régimen elegido a mano. Los datos proponen "+M.regime+"."]).map(w=>`<li>${esc(w)}</li>`).join("");
+  const it = [["Fed funds",nf(I.fed_funds,2)+"%",(I.fed_6m>=0?"+":"")+nf(I.fed_6m,2)+" pp en 6 m"],["Bono 10 años",nf(I.t10,2)+"%","real ≈ "+nf(I.real10,1)+"%"],["Curva 10A-3M",nf(I.t10y3m,2)+" pp",I.curve_inv_12m?"invertida en 12 m":"sin inversión en 12 m"],
+              ["Inflación",nf(I.cpi_yoy,1)+"%","IPC interanual"],["Desempleo",nf(I.unrate,1)+"%","Sahm "+nf(I.sahm,2)],["High yield",nf(I.hy,2)+" pp","+"+nf(I.hy_vs_low12,2)+" desde mín. 12 m"]];
+  $("#ind").innerHTML = it.map(x=>`<div>${esc(x[0])}<b>${esc(x[1])}</b>${esc(x[2])}</div>`).join("");
+}
+function renderFilters() {
+  $("#fgrid").innerHTML = FILTERS.map(f => `<div class="f ${on[f.k]?"":"off"}" data-k="${f.k}">
+    <input type="checkbox" id="on-${f.k}" ${on[f.k]?"checked":""} aria-label="Activar ${esc(f.lab)}">
+    <label for="v-${f.k}">${esc(f.lab)} ${f.op==="le"?"≤":"≥"}<small>${esc(f.sm)}</small></label>
+    <input type="number" id="v-${f.k}" step="${f.k==="pfcf"?1:0.5}" value="${vals[f.k]}" aria-label="${esc(f.lab)}"></div>`).join("");
+}
+function detailHTML(r) {
+  const ev = r.ev, h = r.hist||[], close = `<button class="x" type="button" data-close aria-label="Cerrar">×</button>`;
+  if (r.err || r.excl) return `<header><div><h3 id="dn">${esc(r.t)}</h3><p class="meta">${esc(r.n)}</p></div>${close}</header><p style="margin-top:14px;color:var(--muted)">${esc(r.excl||r.err)}</p>`;
+  const edgar = r.cik ? `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(r.cik)}&type=10-K` : "";
+  return `<header><div><h3 id="dn">${esc(r.t)} <span class="v ${ev.v}">${esc(ev.label)}</span></h3><p class="meta">${esc(r.n)} · ${esc(r.sub||r.sec)} · ejercicio ${esc(r.fy)} (cierre ${esc(r.fy_end)})</p></div>${close}</header>
+  <div class="kp"><div>FCF último 10-K<b>${mm(r.fcf/1e6)}</b></div><div>FCF por acción<b>${r.fcfps!=null?"$"+nf(r.fcfps,2):"—"}</b></div><div>FCF yield 12 m<b>${pc(r.yld)}</b></div>
+  <div>FCF yield 10-K<b>${pc(r.fcf_yield_fy)}</b></div><div>ROIC<b>${pc(r.roic,0)}</b></div><div>SBC / FCF<b>${pc(r.sbc_fcf,0)}</b></div></div>
+  <h4>FCF total y FCF por acción</h4><div class="fig"><svg id="ch" role="img" aria-label="FCF anual en barras y FCF por acción en línea"></svg></div>
+  <div class="lg"><span><i style="background:var(--org)"></i>FCF total</span><span><i style="background:var(--green)"></i>FCF por acción (escala propia)</span></div>
+  <h4>Checklist</h4><ul class="cl">${ev.cl.map(c=>`<li><span class="dot ${c[1]?"verde":"rojo"}"></span><span><b>${esc(c[0])}.</b> <span class="mute">${esc(c[2])}</span></span></li>`).join("")}</ul>
+  <h4>Trampas</h4>${trapRows(r)}
+  <h4>Historial · millones de $</h4><div class="scroll"><table class="ht"><thead><tr><th>Año</th><th class="r">Flujo op.</th><th class="r">Capex</th><th class="r">FCF</th><th class="r">Amort.</th><th class="r">Ventas</th><th class="r">Acciones (M)</th><th class="r">FCF/acc.</th></tr></thead><tbody>
+  ${h.map(x=>`<tr><td class="num">${esc(x.y)}</td><td class="r num">${nf(x.cfo,0)}</td><td class="r num">${nf(x.capex,0)}</td><td class="r num">${nf(x.fcf,0)}</td><td class="r num">${nf(x.da,0)}</td><td class="r num">${nf(x.rev,0)}</td><td class="r num">${nf(x.sh,0)}</td><td class="r num">${x.fcfps!=null?nf(x.fcfps,2):"—"}</td></tr>`).join("")}</tbody></table></div>
+  ${r.gaps&&r.gaps.length?`<p class="meta">Huecos de datos: ${esc(r.gaps.join(", "))}.</p>`:""}
+  ${edgar?`<p class="meta" style="margin-top:10px"><a href="${edgar}" target="_blank" rel="noopener">Ver sus 10-K en SEC EDGAR ↗</a></p>`:""}`;
+}
+function trapRows(r) {
+  const T = [
+    ["Recorte de capex", r.t1, r.capex_rev==null?"Sin dato de capex en el XBRL estándar.":`Capex/ventas ${pc(r.capex_rev)} frente a ${pc(r.capex_rev_prev3)} de media en los 3 años previos (${r.capex_rev_chg!=null?(r.capex_rev_chg>0?"+":"")+pc(r.capex_rev_chg,0):"—"}). Capex/amortización: ${nf(r.capex_da,2)}×.`],
+    ["FCF no recurrente", r.t2, r.fcf_jump==null?"Historia insuficiente para comparar.":`Último FCF = ${nf(r.fcf_jump,2)}× la mediana de los 3 años previos, ajustado por el crecimiento de ventas. Años con FCF positivo: ${r.fcf_pos_5y} de ${r.fcf_n_5y}.`],
+    ["Capital de trabajo", r.t3, r.wc_share==null?"Sin desglose de cuentas por cobrar, pagar e inventario.":`${pc(r.wc_share,0)} del FCF del año viene de mover capital de trabajo${r.wc_share<0?" (le restó caja, no le sumó)":""}.`],
+    ["Recompras sin crecimiento", r.t4, r.fcf_cagr3==null||r.fcfps_cagr3==null?"Sin dato suficiente (FCF negativo en algún extremo o acciones sin etiquetar).":`FCF total ${pc(r.fcf_cagr3)} anual frente a FCF/acción ${pc(r.fcfps_cagr3)}; acciones ${pc(r.sh_cagr3)} anual.`],
+    ["Ciclo", LV[r.cyc], ((r.cyc_why||[]).length?r.cyc_why.join("; "):"sector defensivo o de crecimiento estable") + ((r.recession_dd||[]).length?". FCF en recesiones: "+r.recession_dd.map(x=>`${x.y} ${x.chg>0?"+":""}${pc(x.chg,0)}`).join(", "):"") + (r.ev.cycNote?". En este régimen "+r.ev.cycNote:"")+"."]
+  ];
+  return T.map(t=>`<div class="trap"><span class="dot ${t[1]}"></span><div><b>${esc(t[0])}</b><span class="mute">${esc(t[2])}</span></div></div>`).join("");
+}
+function chart(svg, h) {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const cs = getComputedStyle(document.documentElement), ORG = cs.getPropertyValue("--org").trim(), RED = cs.getPropertyValue("--red").trim(), GRN = cs.getPropertyValue("--green").trim();
+  const pad = {l:8,r:8,t:16,b:24}, fc = h.map(x=>x.fcf).filter(v=>v!=null), pv = h.map(x=>x.fcfps).filter(v=>v!=null);
+  const mx = Math.max(0, ...fc), mn = Math.min(0, ...fc), bw = (W-pad.l-pad.r)/Math.max(1,h.length);
+  const Y = v => pad.t + (mx-v)/((mx-mn)||1)*(H-pad.t-pad.b);
+  const pmx = Math.max(...pv), pmn = Math.min(0,...pv), PY = v => pad.t + (pmx-v)/((pmx-pmn)||1)*(H-pad.t-pad.b);
+  let s = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" opacity=".2"/>`;
+  h.forEach((d,i)=>{ const x=pad.l+i*bw+bw*.18;
+    if (d.fcf!=null) { const y=Math.min(Y(d.fcf),Y(0)); s += `<rect x="${x}" y="${y}" width="${bw*.64}" height="${Math.max(1,Math.abs(Y(d.fcf)-Y(0)))}" rx="3" fill="${d.fcf<0?RED:ORG}" opacity=".85"/>`; }
+    s += `<text x="${x+bw*.32}" y="${H-7}" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono" fill="currentColor" opacity=".55">${W<420?String(d.y).slice(2):esc(d.y)}</text>`; });
+  const pts = h.map((d,i)=>d.fcfps==null?null:[pad.l+i*bw+bw/2, PY(d.fcfps)]).filter(Boolean);
+  if (pts.length>1) s += `<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${GRN}" stroke-width="2.5"/>` + pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${GRN}"/>`).join("");
+  svg.innerHTML = s;
+}
+function mountChart(r) {
+  const sv = $("#ch"); if (!sv) return;
+  sv._draw = () => chart(sv, r.hist||[]); requestAnimationFrame(sv._draw);
+  const ro = new ResizeObserver(sv._draw); ro.observe(sv);
+}
+function renderAll() {
+  rows.forEach(r => { r.ev = evalRow(r); r.score = r.ev.score; r.yld = r.pfcf ? 1/r.pfcf : null; r.traps = r.ev.tr ? r.ev.tr.filter(x=>x==="rojo").length*2 + r.ev.tr.filter(x=>x==="ambar").length : 99; });
+  const S = stats(), sp = $("#sp").checked;
+  $("#title").innerHTML = `<em>${S.ok}</em> de ${S.all} empresas${sp?" del S&amp;P 500":" de más de $10B"} pasan filtros y trampas`;
+  $("#stats").innerHTML = [
+    ["Régimen", `<div class="sv small">${esc(regime)}</div>`, regime===D.macro.regime?"propuesto por los datos":"elegido a mano"],
+    ["Universo", `<div class="sv">${S.all}</div>`, `${S.valid} con FCF medible`],
+    ["Pasan filtros", `<div class="sv">${S.pf.length}</div>`, `${S.nored} sin trampas en rojo`],
+    ["Pasan a análisis", `<div class="sv ok">${S.ok}</div>`, `${S.care} más con cuidado`]
+  ].map(s=>`<div class="stat"><div class="k">${s[0]}</div>${s[1]}<div class="n">${s[2]}</div></div>`).join("");
+  const steps = [[sp?"Universo S&P 500 (> $10B)":"Universo: cotizadas en EE. UU. > $10B",S.all],["Con 10-K y FCF medible",S.valid],["Pasan los filtros activos",S.pf.length],["Sin ninguna trampa en rojo",S.nored],["Checklist completa: pasan a análisis",S.ok]];
+  $("#funnel").innerHTML = steps.map(s=>`<div class="fr"><span>${esc(s[0])}</span><div class="bartrack"><div class="barfill" style="width:${Math.max(0.6,s[1]/Math.max(1,S.all)*100)}%"></div></div><span class="num">${s[1]}</span></div>`).join("");
+  const q = $("#q").value.trim().toLowerCase(), sec = $("#sec").value, all = $("#showAll").checked;
+  let list = (all ? base() : S.pf).filter(r => (!sec||r.sec===sec) && (!q || r.t.toLowerCase().includes(q) || String(r.n).toLowerCase().includes(q)));
+  list.sort((a,b) => { const x=a[sortK], y=b[sortK]; if (sortK==="t"||sortK==="sec") return sortDir*String(x).localeCompare(String(y));
+    if (x==null) return 1; if (y==null) return -1; if (x!==y) return sortDir*(x-y); return (b.yld||0)-(a.yld||0); });
+  $("#count").textContent = `${list.length} empresas${all?" (incluidas las que no pasan los filtros)":""} · pulsa una fila para ver su ficha`;
+  $("#tb").innerHTML = list.slice(0,shown).map(r => `<tr class="row ${EMBED&&openT===r.t?"open":""}" data-t="${esc(r.t)}" tabindex="0">
+    <td><span class="tk">${esc(r.t)}</span><span class="nm">${esc(r.n)}</span></td><td class="hide-s secc">${esc(r.sec)}</td>
+    <td class="r num">${r.pfcf?nf(r.pfcf):"—"}</td><td class="r num hide-xs">${pc(r.yld)}</td>
+    <td class="r num hide-xs ${r.fcfps_cagr3<0?"neg":""}">${pc(r.fcfps_cagr3)}</td><td class="r num hide-s">${pc(r.fcf_margin)}</td>
+    <td class="r num hide-s">${pc(r.roic,0)}</td><td class="r num hide-s">${r.net_debt!=null&&r.net_debt<=0?"caja":nf(r.nd_fcf)}</td>
+    <td>${r.ev.tr?`<span class="dots" aria-label="Trampas: ${esc(r.ev.tr.join(", "))}">${r.ev.tr.map(x=>`<span class="dot ${esc(x)}"></span>`).join("")}</span>`:"—"}</td>
+    <td><span class="v ${r.ev.v}"><span class="lf">${esc(r.ev.label)}</span><span class="ls">${{p:"Pasa",c:"Cuidado",s:r.ev.score===8?"Fuera":"Siguiente",n:"N/A"}[r.ev.v]}</span></span></td></tr>${EMBED&&openT===r.t?`<tr class="det"><td colspan="10"><div class="dl">${detailHTML(r)}</div></td></tr>`:""}`).join("");
+  if (EMBED && openT) { const r = rows.find(x=>x.t===openT); if (r) mountChart(r); }
+  $("#emp").innerHTML = list.length ? "" : `<p class="empty">Ninguna empresa cumple todo. Desactiva un filtro o relaja un umbral.</p>`;
+  $("#more").hidden = list.length <= shown;
+  document.querySelectorAll("th[data-k]").forEach(th => { if (th.dataset.k===sortK) th.setAttribute("aria-sort", sortDir>0?"ascending":"descending"); else th.removeAttribute("aria-sort"); });
+  save(); postH();
+}
+function openDetail(t) {
+  const r = rows.find(x=>x.t===t); if (!r) return;
+  if (EMBED) { openT = openT===t ? null : t; renderAll(); return; }   // dentro de la web: ficha desplegada bajo la fila
+  $("#dbody").innerHTML = detailHTML(r);
+  const dlg = $("#dlg"); if (!dlg.open) dlg.showModal();
+  mountChart(r);
+}
+function init(data) {
+  D = data; rows = D.rows;
+  if (!PH.includes(regime)) regime = D.macro.regime;
+  applyRegime(true);
+  const gen = new Date(D.generated);
+  $("#stamp").innerHTML = `Actualizado <b>${esc(gen.toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}))}</b><br>Finviz · SEC 10-K · FRED`;
+  $("#srcs").innerHTML = Object.entries(D.sources).map(([k,v])=>`<li><b>${esc(k[0].toUpperCase()+k.slice(1))}:</b> ${esc(v)}</li>`).join("");
+  $("#ptab").innerHTML = `<thead><tr><th></th>${PH.map(p=>`<th>${esc(p.replace("Expansión","Exp.").replace("Recesión","Rec."))}</th>`).join("")}</tr></thead><tbody>` +
+    FILTERS.map(f=>`<tr><td>${esc(f.lab)}</td>${PH.map(p=>`<td class="num">${f.op==="le"?"≤":"≥"}${PRESET[p][f.k]}${f.u==="×"?"":f.scale?"B":"%"}</td>`).join("")}</tr>`).join("") +
+    `<tr><td>Deuda neta/FCF</td>${PH.map(p=>`<td class="num">≤${PRESET[p].nd}×</td>`).join("")}</tr><tr><td>Cíclicas</td>${PH.map(p=>`<td>${CYCTXT[PRESET[p].cyc]}</td>`).join("")}</tr></tbody>`;
+  const secs = [...new Set(rows.map(r=>r.sec).filter(Boolean))].sort();
+  $("#sec").insertAdjacentHTML("beforeend", secs.map(s=>`<option>${esc(s)}</option>`).join(""));
+  renderMacro(); renderFilters(); renderAll();
+  $("#phases").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; regime = b.dataset.p; applyRegime(false); renderMacro(); renderFilters(); renderAll(); });
+  $("#fgrid").addEventListener("input", e => { const box = e.target.closest(".f"); if (!box) return; const k = box.dataset.k;
+    if (e.target.type==="checkbox") { on[k] = e.target.checked; box.classList.toggle("off", !on[k]); } else { const v = parseFloat(e.target.value); if (!isNaN(v)) vals[k] = v; }
+    shown = 60; renderAll(); });
+  ["#q","#sec","#showAll","#sp"].forEach(s => $(s).addEventListener("input", () => { shown = 60; renderAll(); }));
+  $("#reset").addEventListener("click", () => { applyRegime(false); FILTERS.forEach(f=>on[f.k]=!!f.on); renderFilters(); renderAll(); });
+  $("#more").addEventListener("click", () => { shown += 100; renderAll(); });
+  $("#tbl thead").addEventListener("click", e => { const th = e.target.closest("th"); if (!th||!th.dataset.k) return; const k = th.dataset.k;
+    if (sortK===k) sortDir*=-1; else { sortK=k; sortDir = ["t","sec","pfcf","nd_fcf","score","traps"].includes(k)?1:-1; } renderAll(); });
+  $("#tb").addEventListener("click", e => { if (e.target.closest("[data-close]")) { openT=null; renderAll(); return; } if (e.target.closest("tr.det")) return; const tr = e.target.closest("tr.row"); if (tr) openDetail(tr.dataset.t); });
+  $("#tb").addEventListener("keydown", e => { if (e.key==="Enter") { const tr = e.target.closest("tr.row"); if (tr) openDetail(tr.dataset.t); } });
+  $("#dlg").addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target===e.currentTarget) $("#dlg").close(); });
+}
+fetch(DATA_URL, {cache:"no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(init)
+  .catch(err => { $("#stamp").textContent = "No se pudieron cargar los datos ("+err.message+")"; });
+}
+</script>
+</body>
+</html>
